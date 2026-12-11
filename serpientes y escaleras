@@ -1,0 +1,435 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "toc_visible": true,
+      "authorship_tag": "ABX9TyPHPUcGd0F3UgyaJ4oGy8pN"
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "source": [
+        "#Metodo de la potencia (algoritmo 9.1)"
+      ],
+      "metadata": {
+        "id": "5-GfvC6YxpPV"
+      }
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "####El metodo de la potencia es un algoritmo que por medio de iteraciones aproximar el valor propio dominante y sua vector propio asosciado de una matriz cuadrada\n"
+      ],
+      "metadata": {
+        "id": "367cpgVfxnpw"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import sympy as sp"
+      ],
+      "metadata": {
+        "id": "01uvQZ9HHjis"
+      },
+      "execution_count": 19,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def metodo_potencia(A, x, TOL, N):\n",
+        "    A = sp.Matrix(A)\n",
+        "    x = sp.Matrix(x)\n",
+        "    n = A.shape[0]\n",
+        "\n",
+        "    k = 1\n",
+        "\n",
+        "    valores_abs_x = [abs(val) for val in x]\n",
+        "    max_val_x = max(valores_abs_x)\n",
+        "    p = valores_abs_x.index(max_val_x)\n",
+        "\n",
+        "    x = x / x[p]\n",
+        "\n",
+        "    while k <= N:\n",
+        "        y = A * x\n",
+        "        mu = y[p]\n",
+        "\n",
+        "        valores_abs_y = [abs(val) for val in y]\n",
+        "        max_val_y = max(valores_abs_y)\n",
+        "        p_nuevo = valores_abs_y.index(max_val_y)\n",
+        "\n",
+        "        if y[p_nuevo] == 0:\n",
+        "            print(\"SALIDA: Eigenvector\", list(x))\n",
+        "            print(\"SALIDA: 'A tiene el eigenvalor 0, seleccione un nuevo vector x y reinicie'\")\n",
+        "            return None, None\n",
+        "\n",
+        "        x_nuevo = y / y[p_nuevo]\n",
+        "\n",
+        "        ERR = max(abs(x[i] - x_nuevo[i]) for i in range(n))\n",
+        "\n",
+        "        x = x_nuevo\n",
+        "        p = p_nuevo\n",
+        "\n",
+        "        if float(ERR) < TOL:\n",
+        "            print(f\"\\nProcedimiento exitoso en {k} iteraciones.\")\n",
+        "            return mu, x\n",
+        "\n",
+        "        k += 1\n",
+        "    print(\"\\nSALIDA: El número máximo de iteraciones excedido (Procedimiento no exitoso)\")\n",
+        "    return None, None\n"
+      ],
+      "metadata": {
+        "id": "FpBYZI1lyLQi"
+      },
+      "execution_count": 20,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "##Usando el algoritmo 9.1 para resolver el juego de serpientes y escaleras"
+      ],
+      "metadata": {
+        "id": "bHsPX9VuDrxr"
+      }
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "####primero debesmos poner el juego de serpientes y escaleras como una cadena de markov para poder usar el algoritmo"
+      ],
+      "metadata": {
+        "id": "za2VhqAZD9Zx"
+      }
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "##Construcion de la matriz\n",
+        "\n",
+        "####el tablero tiene 20 casillas y en cada turno se lansa un dado de 6 caras si al momento de lansar cae en una serpiente o escalera se mueve atomaticamente a la casilla indicada (3 a 11,15 a 18,13 a 4,17 a 10), la casilla 20 es el final del juego,y si al lansar se obtiene un numero que se pasa de 20 se queda en la casilla actual,la matriz sera de 20x20\n",
+        "\n"
+      ],
+      "metadata": {
+        "id": "JEdkPXrcEgMv"
+      }
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "##Para contruir la matris utilizaremos el siguiente codigo"
+      ],
+      "metadata": {
+        "id": "aUzjOrBxGnxv"
+      }
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 21,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "_pbIZFkTqxiD",
+        "outputId": "bd84d328-fe72-4d63-c812-71cf8771f03c"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Matriz de Transición P :\n",
+            "⎡0  1/6  0  1/6  1/6  1/6  1/6   0    0    0   1/6   0   0   0   0   0   0   0 ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0  1/6  1/6  1/6  1/6  1/6   0    0   1/6   0   0   0   0   0   0   0 ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0  1/6  1/6  1/6  1/6  1/6  1/6   0    0    0   0   0   0   0   0   0 ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0   0   1/6  1/6  1/6  1/6  1/6  1/6   0    0   0   0   0   0   0   0 ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0   0    0   1/6  1/6  1/6  1/6  1/6  1/6   0   0   0   0   0   0   0 ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0   0    0    0   1/6  1/6  1/6  1/6  1/6  1/6  0   0   0   0   0   0 ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0  1/6   0    0    0   1/6  1/6  1/6  1/6  1/6  0   0   0   0   0   0 ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0  1/6   0    0    0    0   1/6  1/6  1/6  1/6  0  1/6  0   0   0   0 ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0  1/6   0    0    0    0    0   1/6  1/6  1/6  0  1/6  0   0   0  1/ ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0  1/6   0    0    0    0    0    0   1/6  1/6  0  1/6  0  1/6  0  1/ ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0  1/6   0    0    0    0    0   1/6   0   1/6  0  1/6  0  1/6  0  1/ ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0  1/6   0    0    0    0    0   1/6   0    0   0  1/6  0  1/6  0  1/ ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0   0    0    0    0    0    0   1/6   0    0   0  1/6  0  1/6  0  1/ ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0   0    0    0    0    0    0   1/6   0    0   0   0   0  1/6  0  1/ ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0   0    0    0    0    0    0   1/6   0    0   0   0   0  1/6  0  1/ ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0   0    0    0    0    0    0   1/6   0    0   0   0   0  1/3  0  1/ ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0   0    0    0    0    0    0   1/2   0    0   0   0   0   0   0  1/ ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0   0    0    0    0    0    0    0    0    0   0   0   0   0   0  2/ ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎢0   0   0   0    0    0    0    0    0    0    0    0   0   0   0   0   0   0 ↪\n",
+            "⎢                                                                              ↪\n",
+            "⎣0   0   0   0    0    0    0    0    0    0    0    0   0   0   0   0   0   0 ↪\n",
+            "\n",
+            "↪     0    0 ⎤\n",
+            "↪            ⎥\n",
+            "↪     0    0 ⎥\n",
+            "↪            ⎥\n",
+            "↪     0    0 ⎥\n",
+            "↪            ⎥\n",
+            "↪     0    0 ⎥\n",
+            "↪            ⎥\n",
+            "↪     0    0 ⎥\n",
+            "↪            ⎥\n",
+            "↪     0    0 ⎥\n",
+            "↪            ⎥\n",
+            "↪     0    0 ⎥\n",
+            "↪            ⎥\n",
+            "↪     0    0 ⎥\n",
+            "↪            ⎥\n",
+            "↪ 6   0    0 ⎥\n",
+            "↪            ⎥\n",
+            "↪ 6   0    0 ⎥\n",
+            "↪            ⎥\n",
+            "↪ 6   0    0 ⎥\n",
+            "↪            ⎥\n",
+            "↪ 3   0    0 ⎥\n",
+            "↪            ⎥\n",
+            "↪ 3  1/6   0 ⎥\n",
+            "↪            ⎥\n",
+            "↪ 3  1/6  1/6⎥\n",
+            "↪            ⎥\n",
+            "↪ 3  1/6  1/6⎥\n",
+            "↪            ⎥\n",
+            "↪ 6  1/6  1/6⎥\n",
+            "↪            ⎥\n",
+            "↪ 6  1/6  1/6⎥\n",
+            "↪            ⎥\n",
+            "↪ 3  1/6  1/6⎥\n",
+            "↪            ⎥\n",
+            "↪    5/6  1/6⎥\n",
+            "↪            ⎥\n",
+            "↪     0    1 ⎦\n"
+          ]
+        }
+      ],
+      "source": [
+        "def metodo_potencia(A, x, TOL, N):\n",
+        "    n = A.shape[0]\n",
+        "    k = 1\n",
+        "\n",
+        "    valores_abs_x = [abs(val) for val in x]\n",
+        "    max_val_x = max(valores_abs_x)\n",
+        "    p = valores_abs_x.index(max_val_x)\n",
+        "\n",
+        "    x = x / x[p]\n",
+        "\n",
+        "    while k <= N:\n",
+        "        y = A * x\n",
+        "\n",
+        "        mu = y[p]\n",
+        "\n",
+        "        valores_abs_y = [abs(val) for val in y]\n",
+        "        max_val_y = max(valores_abs_y)\n",
+        "        p_nuevo = valores_abs_y.index(max_val_y)\n",
+        "\n",
+        "        if y[p_nuevo] == 0:\n",
+        "            return None, None, \"Eigenvalor 0\"\n",
+        "\n",
+        "        x_nuevo = y / y[p_nuevo]\n",
+        "        ERR = max(abs(x[i] - x_nuevo[i]) for i in range(n))\n",
+        "\n",
+        "        x = x_nuevo\n",
+        "        p = p_nuevo\n",
+        "\n",
+        "        if float(ERR) < TOL:\n",
+        "            return mu, x, k\n",
+        "\n",
+        "        k += 1\n",
+        "\n",
+        "    return None, None, \"Máximo de iteraciones excedido\"\n",
+        "\n",
+        "n = 20\n",
+        "P = sp.zeros(n, n)\n",
+        "serpientes_escaleras = {3: 11, 13: 4, 15: 18, 17:10}\n",
+        "\n",
+        "for i in range(1, n):\n",
+        "    for dado in range(1, 7):\n",
+        "        destino = i + dado\n",
+        "        if destino > 20:\n",
+        "            destino = i\n",
+        "        if destino in serpientes_escaleras:\n",
+        "            destino = serpientes_escaleras[destino]\n",
+        "\n",
+        "        P[i-1, destino-1] += sp.Rational(1, 6)\n",
+        "\n",
+        "P[n-1, n-1] = 1\n",
+        "\n",
+        "print(\"Matriz de Transición P :\")\n",
+        "sp.pprint(P[:20, :])\n"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "A = P.T\n",
+        "\n",
+        "x_inicial = sp.Matrix([1] * n)\n",
+        "\n",
+        "TOLERANCIA = 1e-6\n",
+        "MAX_ITERACIONES = 1000\n",
+        "\n",
+        "print(\"\\nEjecutando el Método de Potencia...\")\n",
+        "mu, x_aprox, iteraciones = metodo_potencia(A, x_inicial, TOLERANCIA, MAX_ITERACIONES)\n",
+        "\n",
+        "if mu is not None:\n",
+        "    print(f\"\\nConvergencia alcanzada en {iteraciones} iteraciones.\")\n",
+        "    print(f\"Eigenvalor dominante (mu): {float(mu):.6f}\")\n",
+        "\n",
+        "    print(\"\\nDistribución Estacionaria (Eigenvector):\")\n",
+        "    # Formatear el vector para que se vea limpio\n",
+        "    dist_estacionaria = [round(float(val), 4) for val in x_aprox]\n",
+        "    print(dist_estacionaria)\n",
+        "\n",
+        "    print(\"\\nInterpretación:\")\n",
+        "    print(f\"La probabilidad de estar en la casilla 20 a largo plazo es: {dist_estacionaria[-1] * 100}%\")\n",
+        "    print(\"La probabilidad de estar en las casillas 1 a 19 es 0%.\")\n",
+        "else:\n",
+        "    print(iteraciones)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "3DEVB56wHNiq",
+        "outputId": "f86cafac-3d12-4195-d790-a8d42575b58b"
+      },
+      "execution_count": 22,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "Ejecutando el Método de Potencia...\n",
+            "\n",
+            "Convergencia alcanzada en 72 iteraciones.\n",
+            "Eigenvalor dominante (mu): 1.000001\n",
+            "\n",
+            "Distribución Estacionaria (Eigenvector):\n",
+            "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]\n",
+            "\n",
+            "Interpretación:\n",
+            "La probabilidad de estar en la casilla 20 a largo plazo es: 100.0%\n",
+            "La probabilidad de estar en las casillas 1 a 19 es 0%.\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "##cantidades de interes\n"
+      ],
+      "metadata": {
+        "id": "bDy_0tQ7LIOJ"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "n = 20\n",
+        "P = sp.zeros(n, n)\n",
+        "serpientes_escaleras = {3: 11, 13: 4, 15: 18, 16: 9}\n",
+        "\n",
+        "for i in range(1, n):\n",
+        "    for dado in range(1, 7):\n",
+        "        destino = i + dado\n",
+        "        if destino > 20:\n",
+        "            destino = i\n",
+        "        if destino in serpientes_escaleras:\n",
+        "            destino = serpientes_escaleras[destino]\n",
+        "        P[i-1, destino-1] += sp.Rational(1, 6)\n",
+        "P[n-1, n-1] = 1\n",
+        "\n",
+        "Q = P[:19, :19]\n",
+        "I = sp.eye(19)\n",
+        "\n",
+        "N = (I - Q).inv()\n",
+        "turnos_esperados = sum(N[0, :])\n",
+        "\n",
+        "visitas_esperadas = N[0, :]\n",
+        "print(f\"--- CANTIDADES DE INTERÉS ---\")\n",
+        "print(f\"A. Número esperado de turnos para ganar (desde la casilla 1): {float(turnos_esperados):.2f} turnos\\n\")\n",
+        "\n",
+        "print(\"B. Top 10 casillas más visitadas en promedio:\")\n",
+        "visitas_lista = [(i+1, float(v)) for i, v in enumerate(visitas_esperadas)]\n",
+        "visitas_ordenadas = sorted(visitas_lista, key=lambda x: x[1], reverse=True)\n",
+        "\n",
+        "for casilla, visitas in visitas_ordenadas[:10]:\n",
+        "    print(f\"   Casilla {casilla:2d}: {visitas:.3f} visitas esperadas\")\n",
+        "\n",
+        "print(\"\\nC. Análisis de Serpientes y Escaleras (Visitas antes de caer en ellas):\")\n",
+        "for inicio, fin in serpientes_escaleras.items():\n",
+        "    prob_caida = float(visitas_esperadas[inicio-1])\n",
+        "    tipo = \"Escalera\" if fin > inicio else \"Serpiente\"\n",
+        "    print(f\"   {tipo} en casilla {inicio:2d} (va a {fin:2d}): Esperanza de caer {prob_caida:.3f} veces\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "d4lJYlCcMZaS",
+        "outputId": "9455d838-25f6-48ff-b97c-d577f496d365"
+      },
+      "execution_count": 26,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "--- CANTIDADES DE INTERÉS ---\n",
+            "A. Número esperado de turnos para ganar (desde la casilla 1): 11.54 turnos\n",
+            "\n",
+            "B. Top 10 casillas más visitadas en promedio:\n",
+            "   Casilla 19: 3.000 visitas esperadas\n",
+            "   Casilla 18: 2.057 visitas esperadas\n",
+            "   Casilla  1: 1.000 visitas esperadas\n",
+            "   Casilla  4: 0.696 visitas esperadas\n",
+            "   Casilla  9: 0.687 visitas esperadas\n",
+            "   Casilla 11: 0.624 visitas esperadas\n",
+            "   Casilla 17: 0.512 visitas esperadas\n",
+            "   Casilla 12: 0.481 visitas esperadas\n",
+            "   Casilla 10: 0.467 visitas esperadas\n",
+            "   Casilla 14: 0.431 visitas esperadas\n",
+            "\n",
+            "C. Análisis de Serpientes y Escaleras (Visitas antes de caer en ellas):\n",
+            "   Escalera en casilla  3 (va a 11): Esperanza de caer 0.000 veces\n",
+            "   Serpiente en casilla 13 (va a  4): Esperanza de caer 0.000 veces\n",
+            "   Escalera en casilla 15 (va a 18): Esperanza de caer 0.000 veces\n",
+            "   Serpiente en casilla 16 (va a  9): Esperanza de caer 0.000 veces\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
